@@ -1,0 +1,1167 @@
+/* 🌟 General Layout */
+body {
+  background-color: #f9f9f9;
+  font-family: "Comic Sans MS", cursive, sans-serif;
+  text-align: center;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+/* 🧱 Header */
+header {
+  background-color: #fff;
+  padding: 6px 10px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+}
+h1 {
+  font-size: 2em;
+  color: #222;
+  text-shadow: 1px 1px #ccc;
+  margin: 3px 0;
+}
+.button-row {
+  margin-top: 5px;
+}
+.button-row button {
+  background-color: #3ecf5b;
+  color: white;
+  border: none;
+  border-radius: 15px;
+  padding: 12px 22px;
+  font-weight: bold;
+  font-size: 1.2em;
+  margin: 5px;
+  cursor: pointer;
+  box-shadow: 0 5px #2fa04a;
+  transition: transform 0.15s;
+}
+.button-row button:hover { transform: scale(1.08); }
+
+
+/* 🧩 Game Layout */
+#game-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  margin: 10px;
+  flex-wrap: nowrap;
+}
+
+/* ===================================================== */
+/* ⭐⭐⭐⭐⭐ PHONICS ENGINE — COPY AND PASTE THIS PART ⭐⭐⭐⭐⭐ */
+/* ===================================================== */
+/* ===================================================== */
+/* ⭐ PHONICS ENGINE (SPINWHEEL VERSION) */
+/* ===================================================== */
+
+#left-panel{
+width:40%;
+text-align:center;
+}
+
+/* 🖼 IMAGE */
+#image{
+width:90%;
+max-width:480px;
+border-radius:15px;
+margin-top:5px;
+transition:transform 0.3s ease;
+}
+
+/* 🔤 LETTER CONTAINER */
+#letters{
+display:flex;
+justify-content:center;
+align-items:center;
+gap:12px;
+margin:20px 0;
+}
+
+/* 🔤 LETTER BUTTON */
+.letter-btn{
+
+aspect-ratio:1/1;
+flex:1 1 0;
+
+min-width:60px;
+max-width:130px;
+
+font-size:5rem;
+font-weight:bold;
+
+background:linear-gradient(145deg,#0a84ff,#0066cc);
+color:white;
+
+border-radius:25px;
+border:4px solid white;
+
+cursor:pointer;
+
+display:flex;
+align-items:center;
+justify-content:center;
+
+box-shadow:
+6px 6px 12px rgba(0,0,0,0.25),
+-4px -4px 10px rgba(255,255,255,0.6),
+inset -4px -4px 8px rgba(0,0,0,0.25),
+inset 4px 4px 8px rgba(255,255,255,0.7);
+
+transition:all 0.15s ease;
+
+animation:bounceVibrateGroup 0.8s infinite;
+}
+
+/* 🔘 PRESS */
+.letter-btn:active{
+transform:scale(0.92);
+box-shadow:
+inset 6px 6px 12px rgba(0,0,0,0.35),
+inset -4px -4px 10px rgba(255,255,255,0.6);
+}
+
+/* 🟠 SELECTED */
+.letter-btn.selected{
+background:linear-gradient(145deg,#ffb347,#ff7f24);
+animation:none;
+}
+
+/* 🟡 BLENDED */
+.letter-btn.blended{
+background:linear-gradient(145deg,#ffe066,#ffcc00);
+color:black;
+animation:blendBounce 0.6s 3;
+}
+
+/* ✨ IDLE BOUNCE */
+@keyframes bounceVibrateGroup{
+0%,100%{transform:scale(1);}
+50%{transform:scale(1.05);}
+}
+
+/* ✨ BLEND POP */
+@keyframes blendBounce{
+0%{transform:scale(1)}
+50%{transform:scale(1.18)}
+100%{transform:scale(1)}
+}
+
+/* 🟢 BLEND BUTTON */
+#blendBtn{
+
+width:500px;
+
+font-size:2em;
+font-weight:bold;
+
+padding:20px 0;
+
+margin:10px auto;
+
+border-radius:25px;
+border:4px solid white;
+
+background:linear-gradient(145deg,#3ecf5b,#2fa04a);
+color:white;
+
+cursor:pointer;
+
+box-shadow:
+6px 6px 12px rgba(0,0,0,0.3),
+-4px -4px 10px rgba(255,255,255,0.7),
+inset -3px -3px 6px rgba(0,0,0,0.25),
+inset 3px 3px 6px rgba(255,255,255,0.8);
+
+transition:all 0.2s ease;
+}
+
+/* 🔥 READY STATE */
+#blendBtn.ready{
+animation:blendPulse 1s infinite;
+}
+
+@keyframes blendPulse{
+0%{transform:scale(1)}
+50%{transform:scale(1.1)}
+100%{transform:scale(1)}
+}
+
+/* ===================================================== */
+/* ⭐ END PHONICS ENGINE (SPINWHEEL VERSION) */
+/* ===================================================== */
+
+/* ===================================================== */
+/* ⭐⭐⭐⭐⭐ END PHONICS ENGINE — COPY AND PASTE THIS PART ⭐⭐⭐⭐⭐ */
+/* ===================================================== */
+
+
+/* ===================================================== */
+/* 🏁 RACE ENGINE START */
+/* ===================================================== */
+
+#right-panel{
+width:60%;
+position:relative;
+display:flex;
+flex-direction:column;
+align-items:center;
+}
+
+/* ===================== */
+/* 🎲 DICE ROW */
+/* ===================== */
+
+#diceRow{
+display:flex;
+align-items:center;
+justify-content:center;
+gap:24px;
+position:sticky;
+top:10px;
+z-index:40;
+}
+
+#turnBadge{
+display:flex;
+align-items:center;
+justify-content:center;
+gap:10px;
+min-width:400px;
+box-sizing:border-box;
+background:white;
+border-radius:20px;
+padding:10px 26px;
+font-size:39px;          /* bigger for the class */
+font-weight:bold;
+color:#333;
+box-shadow:0 5px 14px rgba(0,0,0,0.18);
+}
+
+#turnEmoji{
+font-size:78px;
+line-height:1;
+}
+
+/* 💖 ⭐ 💜 special tile guide (right of the dice) */
+#legend{
+background:white;
+border-radius:16px;
+padding:8px 18px;
+font-size:24px;
+font-weight:bold;
+line-height:1.5;
+color:#444;
+text-align:left;
+box-shadow:0 5px 14px rgba(0,0,0,0.15);
+}
+
+/* 🛑 END GAME (green, like Sea Blast) */
+#endGameBtn{
+width:80px;
+height:80px;
+border-radius:18px;
+border:4px solid white;
+background:linear-gradient(145deg,#3ecf5b,#2fa04a);
+color:white;
+font-family:inherit;
+font-size:16px;
+font-weight:bold;
+line-height:1.15;
+cursor:pointer;
+box-shadow:
+6px 6px 12px rgba(0,0,0,0.3),
+inset -3px -3px 6px rgba(0,0,0,0.25),
+inset 3px 3px 6px rgba(255,255,255,0.8);
+transition:transform 0.15s;
+}
+
+#endGameBtn:hover{ transform:scale(1.08); }
+#endGameBtn:active{ transform:scale(0.92); }
+
+/* ===================================================== */
+/* 🎲 DICE — THE WHOLE WHITE BOX IS THE DICE */
+/* ===================================================== */
+
+.dice{
+font-size:10px;            /* everything scales from this */
+width:13em;
+height:13em;
+padding:1.5em;
+gap:0.6em;
+box-sizing:border-box;
+display:grid;
+grid-template-columns:repeat(3,1fr);
+grid-template-rows:repeat(3,1fr);
+background:linear-gradient(145deg,#ffffff,#eef1f6);
+border-radius:2.6em;
+border:0.4em solid white;
+box-shadow:
+inset -0.5em -0.5em 0 rgba(0,0,0,0.08),
+inset 0.4em 0.4em 0 rgba(255,255,255,0.9),
+0 0.7em 1.5em rgba(0,0,0,0.3);
+user-select:none;
+cursor:default;
+transition:opacity 0.3s, filter 0.3s;
+}
+
+.pip{
+border-radius:50%;
+}
+
+.pip.on{
+background:var(--pip,#333);
+box-shadow:
+inset -0.25em -0.25em 0 rgba(0,0,0,0.22),
+inset 0.15em 0.15em 0 rgba(255,255,255,0.45);
+}
+
+/* 💤 not your turn yet */
+.dice.off{
+opacity:0.45;
+filter:grayscale(0.7);
+}
+
+/* 🌈 ACTIVE — rainbow glow + bouncy, waiting for a tap */
+.dice.active{
+cursor:pointer;
+animation:
+diceIdle 0.9s ease-in-out infinite,
+rainbowGlow 2s linear infinite;
+}
+
+.dice.active:active{
+transform:scale(0.92);
+}
+
+@keyframes diceIdle{
+0%,100%{ transform:translateY(0) scale(1.04,0.96); }
+40%{ transform:translateY(-16px) scale(0.97,1.04); }
+60%{ transform:translateY(-16px) scale(1,1); }
+}
+
+@keyframes rainbowGlow{
+0%{   box-shadow:0 0 18px 6px #ff595e, 0 0 46px 10px rgba(255,89,94,0.6); }
+20%{  box-shadow:0 0 18px 6px #ff924c, 0 0 46px 10px rgba(255,146,76,0.6); }
+40%{  box-shadow:0 0 18px 6px #ffca3a, 0 0 46px 10px rgba(255,202,58,0.6); }
+60%{  box-shadow:0 0 18px 6px #8ac926, 0 0 46px 10px rgba(138,201,38,0.6); }
+80%{  box-shadow:0 0 18px 6px #1982c4, 0 0 46px 10px rgba(25,130,196,0.6); }
+100%{ box-shadow:0 0 18px 6px #ff595e, 0 0 46px 10px rgba(255,89,94,0.6); }
+}
+
+/* ===================================================== */
+/* 🎲 BIG DICE STAGE (3x) */
+/* ===================================================== */
+
+/* sits right on top of the race field (position set by JS) */
+#diceStage{
+position:fixed;
+z-index:5000;
+display:none;
+align-items:center;
+justify-content:center;
+border-radius:14px;
+background:rgba(10,20,50,0.35);
+pointer-events:none;
+}
+
+#diceStage.show{
+display:flex;
+}
+
+#bigWrap{
+display:flex;
+flex-direction:column;
+align-items:center;
+}
+
+.dice.big{
+font-size:30px;            /* 3x the small dice */
+}
+
+.dice.big.rolling{
+animation:rainbowGlow 0.8s linear infinite;
+}
+
+.dice.big.landed{
+animation:rainbowGlow 1.2s linear infinite, diceLand 0.5s cubic-bezier(.3,1.6,.5,1);
+}
+
+@keyframes diceLand{
+0%{ transform:scale(1); }
+40%{ transform:scale(1.15) rotate(-3deg); }
+100%{ transform:scale(1); }
+}
+
+#rollLabel{
+margin-top:22px;
+padding:10px 34px;
+border-radius:22px;
+background:white;
+font-size:52px;
+font-weight:bold;
+color:#333;
+box-shadow:0 8px 20px rgba(0,0,0,0.3);
+opacity:0;
+transform:scale(0.5);
+transition:opacity 0.25s, transform 0.4s cubic-bezier(.3,1.6,.5,1);
+}
+
+#rollLabel.show{
+opacity:1;
+transform:scale(1);
+}
+
+#rollLabel b{
+color:#e8232a;
+font-size:1.4em;
+}
+
+
+/* ===================================================== */
+/* 🛣️ RACETRACK GRID */
+/* ===================================================== */
+
+#racetrack{
+display:grid;
+grid-template-columns:repeat(9, 105px);
+grid-template-rows:repeat(6, 105px);
+gap:0;
+justify-content:center;
+margin-top:14px;
+position:relative;
+}
+
+.tile{
+width:105px;
+height:105px;
+position:relative;
+overflow:hidden;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+/* ===================== */
+/* 🌱 SPARKLY GRASS */
+/* ===================== */
+
+.tile.grass{
+background:
+radial-gradient(circle at 30% 25%, rgba(255,255,255,0.18), transparent 60%),
+linear-gradient(145deg,#3ddc84,#27ae60);
+border:2px solid rgba(255,255,255,0.75);
+border-radius:10px;
+box-sizing:border-box;
+}
+
+.tile.grass::before{
+content:"";
+position:absolute;
+inset:0;
+pointer-events:none;
+background:
+radial-gradient(circle, #ffffff 1.2px, transparent 2px),
+radial-gradient(circle, #fffbcc 1px, transparent 1.8px),
+radial-gradient(circle, #e8fff0 1px, transparent 1.6px);
+background-size:34px 34px, 52px 52px, 70px 70px;
+animation:grassTwinkle var(--tw,3s) linear infinite;
+animation-delay:var(--td,0s);
+}
+
+.tile.grass::after{
+content:"";
+position:absolute;
+inset:0;
+pointer-events:none;
+background:linear-gradient(120deg, transparent 35%, rgba(255,255,255,0.35), transparent 65%);
+transform:translateX(-120%);
+animation:grassShine 5s linear infinite;
+animation-delay:var(--td,0s);
+}
+
+@keyframes grassTwinkle{
+0%{ background-position:0 0, 10px 20px, 20px 40px; opacity:0.35; }
+50%{ background-position:12px 18px, 30px 6px, 44px 16px; opacity:1; }
+100%{ background-position:0 0, 10px 20px, 20px 40px; opacity:0.35; }
+}
+
+@keyframes grassShine{
+0%{ transform:translateX(-120%); }
+30%,100%{ transform:translateX(120%); }
+}
+
+/* 🌳 big wiggly fillers */
+.deco{
+position:relative;
+z-index:1;
+font-size:82px;
+line-height:1;
+animation:decoWiggle 2s ease-in-out infinite;
+transform-origin:50% 90%;
+}
+
+@keyframes decoWiggle{
+0%,100%{ transform:rotate(0deg) scale(1); }
+25%{ transform:rotate(-7deg) scale(1.04); }
+50%{ transform:rotate(0deg) scale(0.97); }
+75%{ transform:rotate(7deg) scale(1.04); }
+}
+
+/* ===================== */
+/* 🛣️ ROAD WITH DASHED LINES */
+/* ===================== */
+
+.tile.path{
+background:linear-gradient(145deg,#6f747a,#585d63);
+}
+
+.lane{
+position:absolute;
+pointer-events:none;
+}
+
+.lane-l, .lane-r{
+top:50%;
+height:6px;
+margin-top:-3px;
+width:50%;
+background:repeating-linear-gradient(90deg, #fff 0 14px, transparent 14px 26px);
+}
+
+.lane-l{ left:0; }
+.lane-r{ right:0; background:repeating-linear-gradient(270deg, #fff 0 14px, transparent 14px 26px); }
+
+.lane-t, .lane-b{
+left:50%;
+width:6px;
+margin-left:-3px;
+height:50%;
+background:repeating-linear-gradient(180deg, #fff 0 14px, transparent 14px 26px);
+}
+
+.lane-t{ top:0; }
+.lane-b{ bottom:0; background:repeating-linear-gradient(0deg, #fff 0 14px, transparent 14px 26px); }
+
+/* ⭐ 💜 special tiles */
+.special-icon{
+position:relative;
+z-index:1;
+font-size:56px;
+line-height:1;
+filter:drop-shadow(0 0 8px rgba(255,255,255,0.9));
+animation:specialTwinkle 1.4s ease-in-out infinite;
+}
+
+.tile.heart .special-icon{
+filter:drop-shadow(0 0 10px #c77dff) drop-shadow(0 0 18px #9b30ff);
+}
+
+@keyframes specialTwinkle{
+0%,100%{ transform:scale(1) rotate(0deg); }
+50%{ transform:scale(1.15) rotate(8deg); }
+}
+
+/* ===================== */
+/* 🏁 START  /  🏆 END */
+/* ===================== */
+
+.tile.start{
+background:
+radial-gradient(circle at 30% 25%, rgba(255,255,255,0.35), transparent 45%),
+linear-gradient(145deg,#ff5a52,#e3241b 55%,#b31512);
+border-radius:14px;
+box-shadow:
+inset 5px 5px 8px rgba(255,255,255,0.6),
+inset -6px -7px 10px rgba(90,0,0,0.55),
+0 6px 0 #8a0f0c,
+0 10px 16px rgba(0,0,0,0.35);
+z-index:1;
+overflow:visible;
+}
+
+.tile.start .flag{
+filter:drop-shadow(0 4px 2px rgba(0,0,0,0.3));
+animation:arrowNudge 1.2s ease-in-out infinite;
+}
+
+@keyframes arrowNudge{
+0%,100%{ transform:scale(1); }
+50%{ transform:scale(1.1); }
+}
+
+.flag{
+font-size:78px;
+line-height:1;
+}
+
+.tile.end{
+background:linear-gradient(145deg,#ff5a4f,#d9302c);
+overflow:visible;
+z-index:2;
+animation:goldTile 1.6s ease-in-out infinite;
+}
+
+.trophy{
+font-size:96px;
+line-height:1;
+filter:drop-shadow(0 0 10px #fff3a0) drop-shadow(0 0 24px #ffd000);
+animation:trophyShine 1.6s ease-in-out infinite;
+}
+
+@keyframes goldTile{
+0%,100%{ box-shadow:0 0 14px 4px rgba(255,208,0,0.8), inset 0 0 14px rgba(255,230,120,0.7); }
+50%{ box-shadow:0 0 34px 12px rgba(255,208,0,1), inset 0 0 26px rgba(255,240,160,1); }
+}
+
+@keyframes trophyShine{
+0%,100%{ transform:scale(1); }
+50%{ transform:scale(1.08); }
+}
+
+/* 🎯 final landing tile glow */
+.tile.landed-glow{
+overflow:visible;
+z-index:3;
+animation:landGlow 0.7s ease-in-out 2;
+}
+
+@keyframes landGlow{
+0%,100%{ box-shadow:0 0 0 4px #fff, 0 0 18px 6px #ffd000; }
+50%{ box-shadow:0 0 0 6px #fff, 0 0 40px 16px #ffd000, 0 0 70px 20px #ff924c; }
+}
+
+
+/* ===================================================== */
+/* 🚗 CARS */
+/* ===================================================== */
+
+#carLayer{
+position:absolute;
+inset:0;
+pointer-events:none;
+z-index:10;
+}
+
+.car{
+position:absolute;
+z-index:10;
+transform:translate(-50%,-50%) scale(var(--s,1));
+transition:left 0.42s ease-in-out, top 0.42s ease-in-out, transform 0.3s;
+}
+
+.car-fx, .car-flip{
+display:inline-block;
+}
+
+.car-emoji{
+display:inline-block;
+font-size:94px;
+line-height:1;
+animation:floatBounce 2.6s ease-in-out infinite;
+}
+
+@keyframes floatBounce{
+0%,100%{ transform:translateY(0); }
+50%{ transform:translateY(-6px); }
+}
+
+/* 👉 whose turn — on top + glowing */
+.car.my-turn{
+z-index:30;
+}
+
+.car.my-turn .car-emoji{
+filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 16px #ffd000);
+animation:floatBounce 1s ease-in-out infinite;
+}
+
+.car.finished .car-emoji{
+filter:drop-shadow(0 0 10px #ffd000);
+}
+
+/* ⚡ electric car */
+.car.electric .car-emoji{
+animation:zapFlicker 0.12s steps(2) infinite;
+}
+
+@keyframes zapFlicker{
+0%{ filter:drop-shadow(0 0 8px #fff700) drop-shadow(0 0 20px #ffd000) brightness(1.3); }
+100%{ filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 30px #fff200) brightness(1.7); }
+}
+
+/* 💨 SMOKE */
+.smoke{
+position:absolute;
+z-index:9;
+border-radius:50%;
+pointer-events:none;
+background:radial-gradient(circle at 40% 40%, #ffffff 0 20%, #c9ced6 50%, rgba(140,148,160,0) 72%);
+transform:translate(-50%,-50%) scale(0.4);
+animation:smokePuff 1s ease-out forwards;
+}
+
+@keyframes smokePuff{
+0%{ transform:translate(-50%,-50%) scale(0.4); opacity:0.9; }
+100%{ transform:translate(calc(-50% + var(--mx)), calc(-50% + var(--my))) scale(1.8); opacity:0; }
+}
+
+/* 💨 idle smoke from the active vehicle */
+.smoke.idle{
+animation-duration:0.95s;
+opacity:0.85;
+}
+
+/* 💖 pink heart tile */
+.tile.pink .special-icon{
+font-size:52px;
+filter:drop-shadow(0 0 8px #ff6ec7) drop-shadow(0 0 16px #ff2fa8);
+animation:pinkWiggle 1.6s ease-in-out infinite;   /* random speed set per tile */
+}
+
+@keyframes pinkWiggle{
+0%,100%{ transform:rotate(0deg) scale(1); }
+20%{ transform:rotate(-14deg) scale(1.08); }
+40%{ transform:rotate(10deg) scale(0.96); }
+60%{ transform:rotate(-8deg) scale(1.06); }
+80%{ transform:rotate(12deg) scale(1); }
+}
+
+/* 🔥 vehicle on fire */
+.car.on-fire .car-emoji{
+filter:
+drop-shadow(0 0 6px #fff3a0)
+drop-shadow(0 0 16px #ff9100)
+drop-shadow(0 0 30px #ff3d00);
+animation:fireFlicker 0.18s steps(2) infinite;
+}
+
+@keyframes fireFlicker{
+0%{ filter:drop-shadow(0 0 6px #fff3a0) drop-shadow(0 0 16px #ff9100) drop-shadow(0 0 30px #ff3d00) brightness(1.1); }
+100%{ filter:drop-shadow(0 0 10px #ffe082) drop-shadow(0 0 24px #ff6d00) drop-shadow(0 0 40px #dd2c00) brightness(1.35); }
+}
+
+.car.fire-glow .car-emoji{
+animation:fireGlow 0.4s ease-in-out infinite alternate;
+}
+
+@keyframes fireGlow{
+0%{ filter:drop-shadow(0 0 8px #ffb300) drop-shadow(0 0 18px #ff6d00); }
+100%{ filter:drop-shadow(0 0 14px #ffd54f) drop-shadow(0 0 32px #ff3d00) drop-shadow(0 0 44px #ff9100); }
+}
+
+.flame{
+position:absolute;
+z-index:45;
+pointer-events:none;
+border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+background:radial-gradient(circle at 50% 60%, #fff3a0 0 15%, var(--c,#ff6d00) 55%, rgba(255,60,0,0) 75%);
+transform:translate(-50%,-50%);
+animation:flameShoot 0.9s ease-out forwards;
+}
+
+.flame.emoji{
+background:none;
+line-height:1;
+}
+
+@keyframes flameShoot{
+0%{ transform:translate(-50%,-50%) scale(0.4); opacity:1; }
+70%{ opacity:1; }
+100%{ transform:translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.3); opacity:0; }
+}
+
+.fire-rays, .fire-ring{
+position:absolute;
+z-index:8;
+border-radius:50%;
+pointer-events:none;
+}
+
+.fire-rays{
+width:240px;
+height:240px;
+background:repeating-conic-gradient(#ff3d00 0deg 10deg, #ff9100 10deg 20deg, #ffc400 20deg 30deg, transparent 30deg 40deg);
+-webkit-mask:radial-gradient(circle, #000 18%, transparent 70%);
+mask:radial-gradient(circle, #000 18%, transparent 70%);
+animation:raysSpin 1.2s linear infinite, raysFade 2.4s ease forwards;
+}
+
+.fire-ring{
+width:170px;
+height:170px;
+background:radial-gradient(circle, rgba(255,214,0,0.75) 0 25%, rgba(255,145,0,0.6) 45%, rgba(255,61,0,0.35) 62%, transparent 72%);
+animation:fireRing 0.6s ease-in-out 3 alternate, raysFade 1.8s ease forwards;
+transform:translate(-50%,-50%);
+}
+
+@keyframes fireRing{
+from{ transform:translate(-50%,-50%) scale(0.85); }
+to{ transform:translate(-50%,-50%) scale(1.25); }
+}
+
+/* 🌈 rainbow rays (star) */
+.rainbow-rays, .gold-rays{
+position:absolute;
+z-index:8;
+width:240px;
+height:240px;
+border-radius:50%;
+pointer-events:none;
+-webkit-mask:radial-gradient(circle, #000 18%, transparent 70%);
+mask:radial-gradient(circle, #000 18%, transparent 70%);
+animation:raysSpin 1.6s linear infinite, raysFade 2.6s ease forwards;
+}
+
+.rainbow-rays{
+background:repeating-conic-gradient(
+#ff595e 0deg 12deg, #ff924c 12deg 24deg, #ffca3a 24deg 36deg,
+#8ac926 36deg 48deg, #1982c4 48deg 60deg, #6a4c93 60deg 72deg);
+}
+
+.gold-rays{
+background:repeating-conic-gradient(rgba(255,230,0,0.95) 0deg 9deg, transparent 9deg 22deg);
+animation:raysSpin 1.2s linear infinite, raysFade 2s ease forwards;
+}
+
+@keyframes raysSpin{
+from{ transform:translate(-50%,-50%) rotate(0deg); }
+to{ transform:translate(-50%,-50%) rotate(360deg); }
+}
+
+@keyframes raysFade{
+0%{ opacity:0; }
+12%{ opacity:1; }
+75%{ opacity:1; }
+100%{ opacity:0; }
+}
+
+/* ⚡ electricity trail */
+.zap-streak{
+position:absolute;
+z-index:8;
+height:10px;
+margin-top:-5px;
+transform-origin:0 50%;
+border-radius:6px;
+pointer-events:none;
+background:linear-gradient(90deg, rgba(255,240,0,0), #fff700 30%, #fffde0 50%, #fff700 70%, rgba(255,240,0,0));
+box-shadow:0 0 12px #fff200, 0 0 26px #ffd000;
+animation:streakFade 1.1s ease-out forwards;
+}
+
+@keyframes streakFade{
+0%{ opacity:1; }
+100%{ opacity:0; }
+}
+
+.zap-shot{
+position:absolute;
+z-index:9;
+pointer-events:none;
+line-height:1;
+transform:translate(-50%,-50%);
+filter:drop-shadow(0 0 8px #fff200) drop-shadow(0 0 16px #ffd000);
+animation:zapShot 0.9s ease-out forwards;
+}
+
+@keyframes zapShot{
+0%{ transform:translate(-50%,-50%) scale(0.3) rotate(0deg); opacity:1; }
+60%{ opacity:1; }
+100%{ transform:translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.1) rotate(var(--r)); opacity:0; }
+}
+
+/* 🎉 confetti rain */
+.confetti-piece{
+position:fixed;
+top:-24px;
+z-index:9997;
+pointer-events:none;
+border-radius:2px;
+animation:confettiFall 2.5s linear forwards;
+}
+
+@keyframes confettiFall{
+0%{ transform:translate(0,0) rotate(0deg); }
+100%{ transform:translate(var(--drift,0), 105vh) rotate(var(--spin,720deg)); }
+}
+
+.zap-bolt{
+position:absolute;
+z-index:9;
+font-size:40px;
+pointer-events:none;
+transform:translate(-50%,-50%);
+filter:drop-shadow(0 0 8px #fff200);
+animation:boltPop 1s ease-out forwards;
+}
+
+@keyframes boltPop{
+0%{ transform:translate(-50%,-50%) scale(0.3) rotate(-20deg); opacity:1; }
+40%{ transform:translate(-50%,-50%) scale(1.3) rotate(10deg); opacity:1; }
+100%{ transform:translate(-50%,-60%) scale(0.9) rotate(0deg); opacity:0; }
+}
+
+/* 🪧 SPECIAL TILE POPUP (over the race field) */
+#fieldOverlay{
+position:fixed;
+z-index:4500;
+display:none;
+align-items:center;
+justify-content:center;
+pointer-events:none;
+border-radius:14px;
+background:rgba(10,20,50,0.3);
+}
+
+#fieldOverlay.show{ display:flex; }
+#fieldOverlay.hide .sp-box, #fieldOverlay.hide .sp-rays{ animation:spOut 0.3s ease-in forwards; }
+
+.sp-box{
+position:relative;
+z-index:1;
+background:white;
+border-radius:30px;
+padding:20px 60px 26px;
+text-align:center;
+border:6px solid #ffd000;
+box-shadow:0 14px 40px rgba(0,0,0,0.35);
+animation:spIn 0.5s cubic-bezier(.3,1.6,.5,1);
+}
+
+.sp-rays{
+position:absolute;
+left:50%;
+top:50%;
+width:620px;
+height:620px;
+z-index:0;
+border-radius:50%;
+-webkit-mask:radial-gradient(circle, #000 25%, transparent 68%);
+mask:radial-gradient(circle, #000 25%, transparent 68%);
+animation:raysSpin 2.4s linear infinite;
+}
+
+.sp-rays.rainbow{
+background:repeating-conic-gradient(#ff595e 0deg 12deg, #ff924c 12deg 24deg, #ffca3a 24deg 36deg, #8ac926 36deg 48deg, #1982c4 48deg 60deg, #6a4c93 60deg 72deg);
+}
+
+.sp-zap{ border-color:#fff200; animation:spIn 0.5s cubic-bezier(.3,1.6,.5,1), zapBox 0.15s steps(2) infinite; }
+.sp-rays.zap{ background:repeating-conic-gradient(rgba(255,230,0,0.95) 0deg 9deg, transparent 9deg 22deg); }
+
+.sp-fire{ border-color:#ff6d00; }
+.sp-rays.fire{ background:repeating-conic-gradient(#ff3d00 0deg 10deg, #ff9100 10deg 20deg, #ffc400 20deg 30deg, transparent 30deg 40deg); }
+
+@keyframes zapBox{
+0%{ box-shadow:0 0 20px #fff200, 0 14px 40px rgba(0,0,0,0.35); }
+100%{ box-shadow:0 0 50px #ffe600, 0 0 80px #ffd000, 0 14px 40px rgba(0,0,0,0.35); }
+}
+
+.sp-icon{
+font-size:110px;
+line-height:1.05;
+animation:specialTwinkle 0.8s ease-in-out infinite;
+}
+
+.sp-title{
+font-size:54px;
+font-weight:bold;
+color:#333;
+}
+
+.sp-steps{
+font-size:40px;
+font-weight:bold;
+color:#333;
+}
+
+.sp-num{
+font-size:96px;
+color:#e8232a;
+-webkit-text-stroke:3px white;
+paint-order:stroke fill;
+text-shadow:0 5px 0 rgba(0,0,0,0.15);
+display:inline-block;
+animation:numPop 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes numPop{
+from{ transform:scale(1) rotate(-4deg); }
+to{ transform:scale(1.15) rotate(4deg); }
+}
+
+@keyframes spIn{
+0%{ transform:scale(0.3); opacity:0; }
+100%{ transform:scale(1); opacity:1; }
+}
+
+@keyframes spOut{
+to{ transform:scale(0.3); opacity:0; }
+}
+
+/* 🎊 colourful burst dots */
+.burst-dot.emoji{
+background:none !important;
+box-shadow:none;
+border-radius:0;
+line-height:1;
+}
+
+.burst-dot{
+position:fixed;
+z-index:9998;
+pointer-events:none;
+border-radius:50%;
+transform:translate(-50%,-50%);
+box-shadow:0 0 6px rgba(255,255,255,0.8);
+animation:dotBurst 1s cubic-bezier(.15,.8,.3,1) forwards;
+}
+
+@keyframes dotBurst{
+0%{ transform:translate(-50%,-50%) scale(0.3); opacity:1; }
+65%{ opacity:1; }
+100%{ transform:translate(calc(-50% + var(--x)), calc(-50% + var(--y) + 40px)) scale(1); opacity:0; }
+}
+
+
+/* ===================================================== */
+/* 🪩 POPUPS */
+/* ===================================================== */
+
+.popup{
+position:fixed;
+inset:0;
+background:rgba(0,0,0,0.7);
+display:flex;
+align-items:center;
+justify-content:center;
+z-index:9999;
+}
+
+.popup-content{
+background:white;
+border-radius:20px;
+padding:30px;
+width:80%;
+max-width:600px;
+text-align:center;
+overflow-y:auto;
+max-height:90vh;
+}
+
+#playerCountBtns button, #animalChoices button{
+font-size:3.2em;
+margin:5px;
+padding:10px 15px;
+border-radius:10px;
+border:none;
+cursor:pointer;
+font-family:inherit;
+}
+
+#playerCountBtns button.selected,
+#animalChoices button.selected{
+background-color:#ffd700;
+outline:3px solid #ff8c00;
+}
+
+#animalChoices button:disabled{
+opacity:0.3;
+cursor:not-allowed;
+}
+
+#startRaceBtn, .results-btns button{
+background-color:#28a745;
+color:white;
+font-family:inherit;
+font-size:1.8em;
+border:none;
+border-radius:15px;
+margin:20px 8px 0;
+padding:12px 25px;
+box-shadow:0 6px #1d7c33;
+cursor:pointer;
+transition:transform 0.15s ease;
+}
+
+#startRaceBtn:disabled{
+background:#bbb;
+box-shadow:0 6px #999;
+cursor:not-allowed;
+}
+
+#startRaceBtn:hover:not(:disabled), .results-btns button:hover{
+transform:scale(1.05);
+}
+
+.finish-toast{
+background:rgba(0,0,0,0.45);
+}
+
+.toast-box{
+max-width:460px;
+animation:toastPop 0.5s cubic-bezier(.3,1.6,.5,1);
+border:6px solid #ffd000;
+box-shadow:0 0 40px #ffd000;
+}
+
+.toast-car{
+font-size:180px;
+line-height:1.1;
+animation:floatBounce 0.8s ease-in-out infinite;
+}
+
+.toast-text{
+font-size:52px;
+font-weight:bold;
+color:#333;
+}
+
+@keyframes toastPop{
+0%{ transform:scale(0.4); opacity:0; }
+100%{ transform:scale(1); opacity:1; }
+}
+
+.results h2{
+font-size:2.6em;
+margin:0 0 10px;
+}
+
+.rank-row{
+font-size:3em;
+margin:6px 0;
+}
+
+/* ===================================================== */
+/* 🏁 RACE ENGINE END */
+/* ===================================================== */
+
+
+/* ===================================================== */
+/* 📱 RESPONSIVE */
+/* ===================================================== */
+
+@media (orientation: portrait), (max-width: 1024px){
+
+#game-container{
+flex-direction:column;
+align-items:center;
+}
+
+#left-panel, #right-panel{
+width:95%;
+margin:0 auto;
+}
+
+#diceRow{
+position:static;
+margin-bottom:10px;
+}
+
+.letter-btn{
+width:100px;
+font-size:3rem;
+}
+
+}
