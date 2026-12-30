@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Racetrack Game</title>
+  <title>Racetracker Game</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -14,7 +14,7 @@
   <!-- 🟩 HEADER -->
   <!-- ===================================================== -->
   <header>
-    <h1>Racing Game</h1>
+    <h1>Race Tracker Game</h1>
     <div class="button-row">
       <button id="shuffleBtn">Shuffle</button>
       <button id="prevWordBtn">← Previous</button>
@@ -22,6 +22,11 @@
       <button id="mainMenuBtn">Back to Main Menu</button>
       <button id="shuffleTrackBtn">🔄 Shuffle Track</button>
       <button id="shortTrackBtn">⚡ Short Track</button>
+      <select id="themeSelector" title="Change the theme"></select>
+      <button id="goBtn" class="tool-btn" title="Player rolls exactly the number that reaches the nearest special tile">GO!</button>
+      <button id="getItBtn" class="tool-btn" title="Player gets a 5 or 6">GET IT</button>
+      <button id="missBtn" class="tool-btn" title="Player gets a 2 or 3">MISS</button>
+      <button id="peekBtn" class="tool-btn" title="See the number the player will roll">PEEK</button>
     </div>
   </header>
 

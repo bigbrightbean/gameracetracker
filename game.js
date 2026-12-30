@@ -1125,15 +1125,7 @@ function buildTrack(){
         div.style.setProperty("--tw", (2 + Math.random()*2) + "s")
         div.style.setProperty("--td", (-Math.random()*3) + "s")
 
-        if(Math.random() < 0.28){
-          const deco = ["🌳","🌴","🌲","🏠","🏡","🌻","🌷","🌼","🍄"]
-          const span = document.createElement("span")
-          span.className = "deco"
-          span.textContent = deco[Math.floor(Math.random()*deco.length)]
-          span.style.animationDuration = (1.4 + Math.random()*1.6) + "s"
-          span.style.animationDelay = (-Math.random()*2) + "s"
-          div.appendChild(span)
-        }
+        if(Math.random() < 0.3) addDeco(div)
       }
 
       racetrack.appendChild(div)
@@ -1264,6 +1256,7 @@ function disableDice(){
 dice.onclick = ()=>{
   if(diceState !== "ready") return
   diceState = "rolling"
+  refreshTools()
   dice.className = "dice"
   turnText.textContent = "'s turn"
   rollDice()
@@ -1275,7 +1268,8 @@ dice.onclick = ()=>{
 /* ===================================================== */
 
 function chooseRoll(p){
-  return 1 + Math.floor(Math.random()*6)      // fair dice, every number equally likely
+  if(plannedRoll != null) return plannedRoll   // chosen by GET IT / MISS / PEEK
+  return computeRoll(p)                         // otherwise a fair 1–6
 }
 
 
@@ -1838,6 +1832,7 @@ async function finishPlayer(p){
       q.rank = finishedPlayers.length
     })
     gameOver = true
+    refreshTools()
     showRankingPopup()
   }
 }
@@ -1906,6 +1901,7 @@ function endTurn(){
 
   disableDice()
   updateTurnUI()
+  resetRoundTools()
 
   /* ➡️ next word (teacher can still use ← Previous / Next →) */
   isBoardLocked = false
@@ -1922,6 +1918,7 @@ function newRace(){
   buildTrack()
   placeCars()
   disableDice()
+  resetRoundTools()
   setFace(dice, 1)
   updateTurnUI()
   isBoardLocked = false
@@ -1980,12 +1977,192 @@ setInterval(()=>{
 }, 260)
 
 
+
+/* ===================================================== */
+/* 🎨 50 THEMES — board, road, background, scenery emojis */
+/* ===================================================== */
+
+const THEMES = [{"key": "meadow", "icon": "🌳", "name": "Classic Meadow", "bt": "#ffffff", "bb": "#f5f9ff", "g1": "#3ddc84", "g2": "#27ae60", "rd": "#6f747a", "ln": "#ffffff", "hb": "#3ecf5b", "sp": "#ffffff", "fx": "twinkle", "pat": "none", "an": "wiggle", "bg": ["🌳", "🌼"], "deco": ["🌳", "🌴", "🌲", "🏠", "🏡", "🌻", "🌷", "🍄"]}, {"key": "snow", "icon": "⛄", "name": "Snow Day", "bt": "#e3f2fd", "bb": "#ffffff", "g1": "#f4fbff", "g2": "#cfe8f7", "rd": "#8aa0b2", "ln": "#ffffff", "hb": "#42a5f5", "sp": "#8ec9f2", "fx": "drift", "pat": "dots", "an": "sway", "bg": ["❄️", "⛄"], "deco": ["⛄", "🎄", "🌲", "⛷️", "🧤", "🦌", "🐧", "❄️"]}, {"key": "beach", "icon": "🏖️", "name": "Beach Road", "bt": "#fff3d6", "bb": "#ffe9b5", "g1": "#ffe29a", "g2": "#f6c667", "rd": "#b08b5a", "ln": "#fff3c4", "hb": "#00acc1", "sp": "#ffffff", "fx": "shimmer", "pat": "waves", "an": "bob", "bg": ["🐚", "🌊"], "deco": ["🌴", "🏖️", "🐚", "🦀", "⛱️", "🍉", "🏄", "🥥"]}, {"key": "candy", "icon": "🍭", "name": "Candy Land", "bt": "#ffe0f0", "bb": "#fff0f8", "g1": "#ff9ecb", "g2": "#ff6fb0", "rd": "#8e5a7a", "ln": "#ffe6f3", "hb": "#ec407a", "sp": "#ffffff", "fx": "twinkle", "pat": "stripes", "an": "jelly", "bg": ["🍬", "🍭"], "deco": ["🍭", "🍬", "🍩", "🧁", "🍪", "🍫", "🍦", "🍡"]}, {"key": "ocean", "icon": "🐠", "name": "Under the Sea", "bt": "#c9f1ff", "bb": "#8fd8f5", "g1": "#4fc3f7", "g2": "#0288d1", "rd": "#3b6b86", "ln": "#d6f3ff", "hb": "#0288d1", "sp": "#e1f7ff", "fx": "rise", "pat": "waves", "an": "float", "bg": ["🫧", "🐠"], "deco": ["🐠", "🐟", "🐙", "🐳", "🦀", "🐚", "🐬", "🪸"]}, {"key": "space", "icon": "🚀", "name": "Space Port", "bt": "#1a1f4d", "bb": "#2e2a6e", "g1": "#3a3f8f", "g2": "#232866", "rd": "#5b5f80", "ln": "#ffe066", "hb": "#5c6bc0", "sp": "#fff59d", "fx": "twinkle", "pat": "dots", "an": "float", "bg": ["⭐", "🌙"], "deco": ["🚀", "🛸", "🌙", "⭐", "🪐", "🌟", "☄️", "🛰️"]}, {"key": "farm", "icon": "🚜", "name": "Farm Fields", "bt": "#fff6dc", "bb": "#f1ffd9", "g1": "#9ccc65", "g2": "#689f38", "rd": "#8d7358", "ln": "#fff2c2", "hb": "#7cb342", "sp": "#fff9c4", "fx": "shimmer", "pat": "stripes", "an": "sway", "bg": ["🌾", "🐄"], "deco": ["🐄", "🐖", "🐓", "🌽", "🚜", "🐑", "🌾", "🐴"]}, {"key": "autumn", "icon": "🍁", "name": "Autumn Leaves", "bt": "#fff0dd", "bb": "#ffe0b8", "g1": "#ffb74d", "g2": "#ef6c00", "rd": "#7d6350", "ln": "#ffe9c0", "hb": "#ef6c00", "sp": "#fff3d6", "fx": "drift", "pat": "none", "an": "sway", "bg": ["🍁", "🍂"], "deco": ["🍁", "🍂", "🌰", "🍎", "🍄", "🐿️", "🦔", "🌾"]}, {"key": "desert", "icon": "🌵", "name": "Desert Dunes", "bt": "#fff1cf", "bb": "#ffe0a0", "g1": "#f7d58b", "g2": "#e6b657", "rd": "#a0845a", "ln": "#fff6d8", "hb": "#f9a825", "sp": "#fff8e1", "fx": "shimmer", "pat": "waves", "an": "sway", "bg": ["☀️", "🌵"], "deco": ["🌵", "🐪", "🏜️", "🦎", "🌞", "🦅", "🐫", "🪨"]}, {"key": "city", "icon": "🏙️", "name": "City Streets", "bt": "#e8eaf6", "bb": "#cfd8dc", "g1": "#b0bec5", "g2": "#90a4ae", "rd": "#455a64", "ln": "#fff176", "hb": "#546e7a", "sp": "#ffffff", "fx": "pulse", "pat": "checks", "an": "bob", "bg": ["🏢", "🚦"], "deco": ["🏢", "🏬", "🏙️", "🌆", "🚦", "🏪", "🏫", "🏥"]}, {"key": "jungle", "icon": "🦜", "name": "Jungle", "bt": "#dcf7d4", "bb": "#b9ebb0", "g1": "#43a047", "g2": "#1b5e20", "rd": "#6d5a45", "ln": "#e7f5c9", "hb": "#2e7d32", "sp": "#ccff90", "fx": "twinkle", "pat": "zigzag", "an": "swing", "bg": ["🌴", "🦜"], "deco": ["🌴", "🦜", "🐒", "🦋", "🐘", "🦧", "🌺", "🐆"]}, {"key": "pizza", "icon": "🍕", "name": "Pizza Town", "bt": "#ffe9d6", "bb": "#fff6ec", "g1": "#ffcc80", "g2": "#ff9800", "rd": "#8d4f3a", "ln": "#fff3cd", "hb": "#e53935", "sp": "#fff8e1", "fx": "pulse", "pat": "dots", "an": "bounce", "bg": ["🍕", "🍟"], "deco": ["🍕", "🍔", "🍟", "🌭", "🥤", "🍩", "🍗", "🥪"]}, {"key": "icecream", "icon": "🍦", "name": "Ice Cream", "bt": "#fff0f5", "bb": "#e8f9ff", "g1": "#ffd1e8", "g2": "#b3e5fc", "rd": "#9a7b8a", "ln": "#ffffff", "hb": "#ff7aa8", "sp": "#ffffff", "fx": "twinkle", "pat": "dots", "an": "jelly", "bg": ["🍦", "🍓"], "deco": ["🍦", "🍨", "🍧", "🍓", "🍒", "🍰", "🧁", "🍉"]}, {"key": "orchard", "icon": "🍎", "name": "Fruit Orchard", "bt": "#f1ffe0", "bb": "#e6f9d0", "g1": "#a5d66f", "g2": "#6fae3a", "rd": "#7d6a50", "ln": "#fff4cc", "hb": "#e53935", "sp": "#ffffff", "fx": "shimmer", "pat": "none", "an": "hop", "bg": ["🍎", "🍊"], "deco": ["🍎", "🍐", "🍊", "🍋", "🍇", "🍓", "🍑", "🍒"]}, {"key": "veggie", "icon": "🥕", "name": "Veggie Patch", "bt": "#f2ffe4", "bb": "#e1f5c9", "g1": "#8d6e63", "g2": "#6d4c41", "rd": "#a1887f", "ln": "#fff3cd", "hb": "#fb8c00", "sp": "#c8e6c9", "fx": "twinkle", "pat": "stripes", "an": "hop", "bg": ["🥕", "🥦"], "deco": ["🥕", "🌽", "🥦", "🍅", "🥒", "🍆", "🥔", "🌶️"]}, {"key": "party", "icon": "🎈", "name": "Birthday Party", "bt": "#fff3d9", "bb": "#ffe6f6", "g1": "#ce93d8", "g2": "#ab47bc", "rd": "#7e5a8c", "ln": "#ffeb3b", "hb": "#ab47bc", "sp": "#ffffff", "fx": "twinkle", "pat": "dots", "an": "jelly", "bg": ["🎈", "🎁"], "deco": ["🎈", "🎁", "🎂", "🎉", "🎊", "🧁", "🎀", "🍭"]}, {"key": "rainbow", "icon": "🌈", "name": "Rainbow Sky", "bt": "#e6f4ff", "bb": "#fff0fb", "g1": "#a5e6a1", "g2": "#72d46e", "rd": "#8a8fa8", "ln": "#ffffff", "hb": "#7e57c2", "sp": "#ffffff", "fx": "shimmer", "pat": "stripes", "an": "float", "bg": ["🌈", "☁️"], "deco": ["🌈", "☁️", "🌤️", "🦋", "🌸", "🐝", "🌻", "🌷"]}, {"key": "garden", "icon": "🌸", "name": "Flower Garden", "bt": "#fff0f6", "bb": "#f3ffe9", "g1": "#aee571", "g2": "#7cb342", "rd": "#8b7a6a", "ln": "#ffe9f1", "hb": "#ec407a", "sp": "#ffd6e7", "fx": "twinkle", "pat": "dots", "an": "sway", "bg": ["🌸", "🌼"], "deco": ["🌸", "🌼", "🌻", "🌷", "🌺", "🐝", "🦋", "🐞"]}, {"key": "bugs", "icon": "🐞", "name": "Bug Park", "bt": "#f0ffd6", "bb": "#dff5b5", "g1": "#9ccc65", "g2": "#7cb342", "rd": "#7a6a4f", "ln": "#fff4b8", "hb": "#e53935", "sp": "#f1ffcc", "fx": "twinkle", "pat": "dots", "an": "wiggle", "bg": ["🐞", "🌿"], "deco": ["🐛", "🐞", "🐝", "🦋", "🐌", "🐜", "🦗", "🌿"]}, {"key": "dino", "icon": "🦖", "name": "Dino Land", "bt": "#e5f5d0", "bb": "#cde8a6", "g1": "#81b04a", "g2": "#5a8a2b", "rd": "#7a6548", "ln": "#f2ead0", "hb": "#558b2f", "sp": "#e6f5c4", "fx": "twinkle", "pat": "zigzag", "an": "bounce", "bg": ["🌿", "🦕"], "deco": ["🦕", "🦖", "🌴", "🌋", "🥚", "🦴", "🌿", "🪨"]}, {"key": "arctic", "icon": "🐧", "name": "Arctic", "bt": "#e0f7ff", "bb": "#f7fdff", "g1": "#e1f5fe", "g2": "#b3e5fc", "rd": "#78909c", "ln": "#ffffff", "hb": "#039be5", "sp": "#ffffff", "fx": "drift", "pat": "waves", "an": "sway", "bg": ["❄️", "🐧"], "deco": ["🐧", "🐻‍❄️", "🦭", "🐋", "❄️", "🧊", "⛄", "🐟"]}, {"key": "safari", "icon": "🦁", "name": "Safari", "bt": "#fff2cc", "bb": "#ffe3a0", "g1": "#e0b95c", "g2": "#c9993a", "rd": "#8a6a45", "ln": "#fff0c2", "hb": "#ef6c00", "sp": "#fff3c4", "fx": "shimmer", "pat": "zigzag", "an": "swing", "bg": ["🦁", "🌳"], "deco": ["🦁", "🐘", "🦒", "🦓", "🦏", "🐆", "🦛", "🌳"]}, {"key": "pets", "icon": "🐶", "name": "Pet Park", "bt": "#fff4e6", "bb": "#e9ffe8", "g1": "#8fd694", "g2": "#4caf50", "rd": "#7d6a58", "ln": "#fff2c2", "hb": "#ff8a65", "sp": "#ffffff", "fx": "twinkle", "pat": "dots", "an": "hop", "bg": ["🐾", "🦴"], "deco": ["🐶", "🐱", "🐰", "🐹", "🐢", "🦜", "🐟", "🦴"]}, {"key": "zoo", "icon": "🐼", "name": "Fun Zoo", "bt": "#e9fbe6", "bb": "#d5f4cf", "g1": "#7ccf7c", "g2": "#44a04a", "rd": "#7a6f5e", "ln": "#fff7d1", "hb": "#43a047", "sp": "#ffffff", "fx": "twinkle", "pat": "checks", "an": "jelly", "bg": ["🐼", "🦒"], "deco": ["🐼", "🐨", "🦘", "🐯", "🦩", "🐵", "🦥", "🦔"]}, {"key": "birds", "icon": "🐦", "name": "Bird Land", "bt": "#e1f5fe", "bb": "#f1fff0", "g1": "#9be29f", "g2": "#5cbf6a", "rd": "#8b7a68", "ln": "#ffffff", "hb": "#29b6f6", "sp": "#e1f5fe", "fx": "shimmer", "pat": "none", "an": "float", "bg": ["🐦", "☁️"], "deco": ["🐦", "🦜", "🦆", "🦢", "🦉", "🦩", "🐧", "🕊️"]}, {"key": "sports", "icon": "⚽", "name": "Sports Day", "bt": "#e8f5e9", "bb": "#c8e6c9", "g1": "#4caf50", "g2": "#2e7d32", "rd": "#6a6f6a", "ln": "#ffffff", "hb": "#1e88e5", "sp": "#ffffff", "fx": "pulse", "pat": "stripes", "an": "bounce", "bg": ["⚽", "🏀"], "deco": ["⚽", "🏀", "🏈", "⚾", "🎾", "🏐", "🥅", "🏆"]}, {"key": "toys", "icon": "🧸", "name": "Toy Room", "bt": "#fff0d6", "bb": "#ffe0e0", "g1": "#ffb74d", "g2": "#f57c00", "rd": "#8a6a5a", "ln": "#fff6c8", "hb": "#e53935", "sp": "#ffffff", "fx": "twinkle", "pat": "checks", "an": "jelly", "bg": ["🧸", "🧩"], "deco": ["🧸", "🎲", "🧩", "🪀", "🚂", "🪁", "🧱", "🎨"]}, {"key": "music", "icon": "🎵", "name": "Music Fest", "bt": "#ede7f6", "bb": "#fde7f3", "g1": "#9575cd", "g2": "#5e35b1", "rd": "#6a5a85", "ln": "#fff176", "hb": "#7e57c2", "sp": "#ffffff", "fx": "pulse", "pat": "stripes", "an": "bounce", "bg": ["🎵", "🎶"], "deco": ["🎵", "🎸", "🥁", "🎹", "🎺", "🎻", "🎤", "🎶"]}, {"key": "art", "icon": "🎨", "name": "Art Class", "bt": "#fffbe6", "bb": "#f3f0ff", "g1": "#fff59d", "g2": "#ffd54f", "rd": "#8d7b68", "ln": "#ffffff", "hb": "#ff7043", "sp": "#ffffff", "fx": "twinkle", "pat": "dots", "an": "wiggle", "bg": ["🎨", "🖍️"], "deco": ["🎨", "🖍️", "✏️", "🖌️", "📐", "📏", "📚", "🌈"]}, {"key": "school", "icon": "🏫", "name": "School Yard", "bt": "#fff8e1", "bb": "#e8f5e9", "g1": "#81c784", "g2": "#4caf50", "rd": "#6b6f73", "ln": "#ffeb3b", "hb": "#1e88e5", "sp": "#ffffff", "fx": "twinkle", "pat": "checks", "an": "bob", "bg": ["📚", "✏️"], "deco": ["🏫", "📚", "✏️", "🎒", "🔔", "🍎", "🚌", "🧮"]}, {"key": "build", "icon": "🏗️", "name": "Construction", "bt": "#fff3c4", "bb": "#ffe082", "g1": "#d7b98a", "g2": "#b8956a", "rd": "#5f6368", "ln": "#ffeb3b", "hb": "#f9a825", "sp": "#fff3c4", "fx": "shimmer", "pat": "stripes", "an": "swing", "bg": ["🚧", "🏗️"], "deco": ["🚧", "🏗️", "🚜", "🪜", "🔨", "🧱", "⛑️", "🪣"]}, {"key": "airport", "icon": "✈️", "name": "Airport", "bt": "#e3f2fd", "bb": "#f5fbff", "g1": "#b0bec5", "g2": "#78909c", "rd": "#37474f", "ln": "#ffffff", "hb": "#1976d2", "sp": "#ffffff", "fx": "drift", "pat": "checks", "an": "float", "bg": ["✈️", "☁️"], "deco": ["✈️", "🛫", "🛬", "🧳", "🚁", "🗼", "🛩️", "🎈"]}, {"key": "station", "icon": "🚉", "name": "Train Station", "bt": "#efebe9", "bb": "#fff8e1", "g1": "#a1d99b", "g2": "#5fae5f", "rd": "#5d4e46", "ln": "#ffe9a8", "hb": "#6d4c41", "sp": "#ffffff", "fx": "twinkle", "pat": "stripes", "an": "swing", "bg": ["🚂", "🚉"], "deco": ["🚂", "🚉", "🚦", "🚧", "🌳", "🔔", "🚏", "🎫"]}, {"key": "harbour", "icon": "⚓", "name": "Harbour", "bt": "#d6f0ff", "bb": "#eaf8ff", "g1": "#64b5f6", "g2": "#1e88e5", "rd": "#546e7a", "ln": "#ffffff", "hb": "#0277bd", "sp": "#e3f2fd", "fx": "rise", "pat": "waves", "an": "bob", "bg": ["⚓", "⛵"], "deco": ["⚓", "🚢", "⛵", "🛥️", "🐟", "🦀", "🌊", "🛟"]}, {"key": "firestation", "icon": "🚒", "name": "Fire Station", "bt": "#ffe9e6", "bb": "#fff3e0", "g1": "#ef9a9a", "g2": "#e57373", "rd": "#616161", "ln": "#ffeb3b", "hb": "#e53935", "sp": "#ffffff", "fx": "pulse", "pat": "stripes", "an": "bounce", "bg": ["🚒", "🚨"], "deco": ["🚒", "🚨", "🧯", "🪜", "🏠", "🐕", "🚑", "🔔"]}, {"key": "camping", "icon": "⛺", "name": "Camping", "bt": "#e8f5e9", "bb": "#d7efd0", "g1": "#66bb6a", "g2": "#388e3c", "rd": "#6d5b48", "ln": "#ffe9b0", "hb": "#43a047", "sp": "#fff9c4", "fx": "twinkle", "pat": "none", "an": "sway", "bg": ["⛺", "🌲"], "deco": ["⛺", "🔥", "🌲", "🪵", "🎒", "🦌", "🌙", "🐻"]}, {"key": "mountain", "icon": "🏔️", "name": "Mountain", "bt": "#e8f4fa", "bb": "#f6fbff", "g1": "#90a4ae", "g2": "#607d8b", "rd": "#4e5d66", "ln": "#ffffff", "hb": "#5c6bc0", "sp": "#ffffff", "fx": "drift", "pat": "zigzag", "an": "sway", "bg": ["🏔️", "🌲"], "deco": ["🏔️", "🌲", "🦅", "🐐", "🌄", "🏕️", "🪨", "❄️"]}, {"key": "pirate", "icon": "🏝️", "name": "Treasure Island", "bt": "#fff1cf", "bb": "#d9f3ff", "g1": "#f2d28b", "g2": "#d9b05a", "rd": "#7a5c3c", "ln": "#ffe9a8", "hb": "#ef6c00", "sp": "#fff8e1", "fx": "shimmer", "pat": "waves", "an": "bob", "bg": ["🗺️", "🪙"], "deco": ["🏝️", "🦜", "🗺️", "⚓", "💰", "🪙", "🦀", "🌴"]}, {"key": "castle", "icon": "🏰", "name": "Castle Park", "bt": "#f3e5f5", "bb": "#fff3e0", "g1": "#9ccc65", "g2": "#689f38", "rd": "#7b6f80", "ln": "#fff3c0", "hb": "#8e24aa", "sp": "#ffffff", "fx": "twinkle", "pat": "checks", "an": "swing", "bg": ["🏰", "👑"], "deco": ["🏰", "🐴", "👑", "🚩", "🌳", "🛡️", "🏹", "🌹"]}, {"key": "japan", "icon": "⛩️", "name": "Japan Garden", "bt": "#ffeef2", "bb": "#fff8f0", "g1": "#a5d6a7", "g2": "#66bb6a", "rd": "#8a7466", "ln": "#fff0d8", "hb": "#e53935", "sp": "#ffd6e0", "fx": "drift", "pat": "waves", "an": "sway", "bg": ["🌸", "🎏"], "deco": ["⛩️", "🌸", "🎏", "🍡", "🎎", "🐟", "🏯", "🎋"]}, {"key": "winter", "icon": "🎄", "name": "Winter Fun", "bt": "#e6f0ff", "bb": "#f9ffff", "g1": "#e8f1fa", "g2": "#c4d9ee", "rd": "#6f8296", "ln": "#ffffff", "hb": "#c62828", "sp": "#ffffff", "fx": "drift", "pat": "dots", "an": "sway", "bg": ["🎄", "❄️"], "deco": ["🎄", "🎁", "⛄", "🔔", "🦌", "🧦", "⭐", "❄️"]}, {"key": "rain", "icon": "☔", "name": "Spring Rain", "bt": "#e3f2fd", "bb": "#e8f5e9", "g1": "#80cbc4", "g2": "#26a69a", "rd": "#5f7080", "ln": "#ffffff", "hb": "#26a69a", "sp": "#e0f7fa", "fx": "rise", "pat": "dots", "an": "hop", "bg": ["💧", "🌱"], "deco": ["☔", "🐸", "🌧️", "🌱", "🌷", "🦆", "🐌", "🌈"]}, {"key": "sunny", "icon": "☀️", "name": "Sunny Day", "bt": "#fffbd6", "bb": "#ffe9a8", "g1": "#ffe066", "g2": "#fbc02d", "rd": "#9e8a5a", "ln": "#ffffff", "hb": "#f9a825", "sp": "#fffde7", "fx": "shimmer", "pat": "stripes", "an": "spin", "bg": ["☀️", "🌻"], "deco": ["☀️", "🌻", "🕶️", "🍉", "🏖️", "🍦", "🌴", "🦋"]}, {"key": "night", "icon": "🌙", "name": "Night Sky", "bt": "#1b2350", "bb": "#2c3a7a", "g1": "#3b4a99", "g2": "#27347a", "rd": "#59608a", "ln": "#ffe082", "hb": "#3949ab", "sp": "#fff59d", "fx": "twinkle", "pat": "dots", "an": "float", "bg": ["🌙", "⭐"], "deco": ["🌙", "⭐", "🌟", "🦉", "🔭", "🌌", "🪐", "💫"]}, {"key": "volcano", "icon": "🌋", "name": "Volcano Island", "bt": "#ffe9d6", "bb": "#ffd9b8", "g1": "#ffb27a", "g2": "#e8743b", "rd": "#7a4a3a", "ln": "#ffe0a8", "hb": "#e64a19", "sp": "#fff3d6", "fx": "pulse", "pat": "zigzag", "an": "bounce", "bg": ["🌋", "🌴"], "deco": ["🌋", "🌴", "🦕", "🥥", "🐢", "🌺", "🏝️", "🍍"]}, {"key": "bakery", "icon": "🥐", "name": "Bakery", "bt": "#fff1dc", "bb": "#ffe6c7", "g1": "#ffcc80", "g2": "#e0a45a", "rd": "#8a5e3c", "ln": "#fff3d6", "hb": "#d2691e", "sp": "#fff8e1", "fx": "twinkle", "pat": "checks", "an": "hop", "bg": ["🥐", "🍞"], "deco": ["🥐", "🍞", "🥖", "🧁", "🍪", "🥨", "🍩", "🥯"]}, {"key": "kitchen", "icon": "🍳", "name": "Kitchen", "bt": "#fff8e1", "bb": "#fff3d6", "g1": "#fff1a8", "g2": "#ffd54f", "rd": "#8a7a6a", "ln": "#ffffff", "hb": "#fb8c00", "sp": "#ffffff", "fx": "twinkle", "pat": "checks", "an": "bob", "bg": ["🍳", "🥄"], "deco": ["🍳", "🥄", "🍴", "🥞", "🧇", "🥛", "🍽️", "🧂"]}, {"key": "gems", "icon": "💎", "name": "Gem Valley", "bt": "#e8f0ff", "bb": "#f3e8ff", "g1": "#7e57c2", "g2": "#512da8", "rd": "#5e5370", "ln": "#ffffff", "hb": "#5e35b1", "sp": "#e1bee7", "fx": "twinkle", "pat": "diamonds", "an": "spin", "bg": ["💎", "👑"], "deco": ["💎", "💍", "👑", "🪙", "🏆", "⭐", "🔷", "💠"]}, {"key": "bubble", "icon": "🛁", "name": "Bubble Bath", "bt": "#e0f7fa", "bb": "#f3fffe", "g1": "#81d4fa", "g2": "#4fc3f7", "rd": "#6a8a9a", "ln": "#ffffff", "hb": "#29b6f6", "sp": "#ffffff", "fx": "rise", "pat": "dots", "an": "float", "bg": ["🫧", "🦆"], "deco": ["🛁", "🫧", "🦆", "🧼", "🧴", "🐸", "🚿", "🧽"]}, {"key": "robot", "icon": "🤖", "name": "Robot Land", "bt": "#e8eaf6", "bb": "#eceff1", "g1": "#90a4ae", "g2": "#607d8b", "rd": "#455a64", "ln": "#80d8ff", "hb": "#00897b", "sp": "#b2ebf2", "fx": "pulse", "pat": "diamonds", "an": "bounce", "bg": ["🤖", "⚙️"], "deco": ["🤖", "🔧", "⚙️", "🔋", "💡", "🛰️", "🖥️", "🔩"]}]
+
+/* 📍 20 more places */
+THEMES.push(...[{"key": "aquarium", "icon": "🐠", "name": "Aquarium", "bt": "#d8f3ff", "bb": "#b8e6fa", "g1": "#4dd0e1", "g2": "#00acc1", "rd": "#456b7a", "ln": "#e0f7fa", "hb": "#00acc1", "sp": "#e1f7ff", "fx": "rise", "pat": "waves", "an": "float", "bg": ["🐠", "🫧"], "deco": ["🐠", "🐡", "🐙", "🐢", "🦀", "🐬", "🪼", "🐟"]}, {"key": "waterpark", "icon": "💦", "name": "Water Park", "bt": "#d6f6ff", "bb": "#fff7d6", "g1": "#4fc3f7", "g2": "#29b6f6", "rd": "#ff8a65", "ln": "#ffffff", "hb": "#039be5", "sp": "#ffffff", "fx": "rise", "pat": "stripes", "an": "bounce", "bg": ["💦", "🩴"], "deco": ["💦", "🛟", "🏊", "🩴", "🌊", "🕶️", "🍉", "🦆"]}, {"key": "funfair", "icon": "🎡", "name": "Fun Fair", "bt": "#fff0f7", "bb": "#fff8d9", "g1": "#ff8a80", "g2": "#e53935", "rd": "#7a5a6a", "ln": "#ffeb3b", "hb": "#e53935", "sp": "#fff59d", "fx": "pulse", "pat": "dots", "an": "spin", "bg": ["🎡", "🎈"], "deco": ["🎡", "🎢", "🎠", "🎪", "🎈", "🍿", "🎟️", "🍭"]}, {"key": "playground", "icon": "🛝", "name": "Playground", "bt": "#fff4d6", "bb": "#e8f9e0", "g1": "#ffb74d", "g2": "#fb8c00", "rd": "#6a6a6a", "ln": "#ffffff", "hb": "#fb8c00", "sp": "#fff3d6", "fx": "twinkle", "pat": "checks", "an": "swing", "bg": ["🛝", "⚽"], "deco": ["🛝", "🪁", "⚽", "🧒", "🎈", "🛴", "🪣", "🌳"]}, {"key": "library", "icon": "📚", "name": "Library", "bt": "#efe6da", "bb": "#f7efe3", "g1": "#a1887f", "g2": "#795548", "rd": "#5d4037", "ln": "#ffe0a3", "hb": "#795548", "sp": "#ffe9c4", "fx": "shimmer", "pat": "stripes", "an": "bob", "bg": ["📚", "📖"], "deco": ["📚", "📖", "🔖", "✏️", "🖊️", "📝", "🪑", "🕮"]}, {"key": "supermarket", "icon": "🛒", "name": "Supermarket", "bt": "#e8f5e9", "bb": "#fffde7", "g1": "#a5d6a7", "g2": "#66bb6a", "rd": "#546e7a", "ln": "#ffffff", "hb": "#43a047", "sp": "#ffffff", "fx": "twinkle", "pat": "checks", "an": "hop", "bg": ["🛒", "🍎"], "deco": ["🛒", "🥖", "🥛", "🍎", "🥕", "🧀", "🍌", "🧃"]}, {"key": "cinema", "icon": "🎬", "name": "Cinema", "bt": "#ede7f6", "bb": "#f3e5f5", "g1": "#b71c1c", "g2": "#7f0000", "rd": "#4a3a3a", "ln": "#ffd54f", "hb": "#c62828", "sp": "#ffd54f", "fx": "twinkle", "pat": "stripes", "an": "pulse", "bg": ["🎬", "🍿"], "deco": ["🎬", "🍿", "🎥", "🎞️", "🎟️", "🥤", "⭐", "📽️"]}, {"key": "petshop", "icon": "🐾", "name": "Pet Shop", "bt": "#fff3e0", "bb": "#e0f7fa", "g1": "#ffcc80", "g2": "#ffa726", "rd": "#8d6e63", "ln": "#ffffff", "hb": "#ff7043", "sp": "#ffffff", "fx": "twinkle", "pat": "dots", "an": "hop", "bg": ["🐾", "🦴"], "deco": ["🐾", "🐶", "🐱", "🐠", "🐹", "🦜", "🦴", "🐰"]}, {"key": "market", "icon": "🧺", "name": "Farmers Market", "bt": "#fff8e1", "bb": "#f1f8e9", "g1": "#c5e1a5", "g2": "#9ccc65", "rd": "#8d6e63", "ln": "#fff3c4", "hb": "#8bc34a", "sp": "#ffffff", "fx": "shimmer", "pat": "stripes", "an": "sway", "bg": ["🧺", "🍅"], "deco": ["🧺", "🍅", "🥕", "🍎", "🌽", "🧅", "🥬", "🍯"]}, {"key": "ski", "icon": "⛷️", "name": "Ski Resort", "bt": "#e1f5fe", "bb": "#ffffff", "g1": "#ffffff", "g2": "#d6ecf8", "rd": "#5a7185", "ln": "#ff7043", "hb": "#e53935", "sp": "#bbdefb", "fx": "drift", "pat": "dots", "an": "swing", "bg": ["⛷️", "🏂"], "deco": ["⛷️", "🏂", "🛷", "🎿", "🏔️", "🌲", "☃️", "🧣"]}, {"key": "treehouse", "icon": "🌳", "name": "Treehouse", "bt": "#e6f6d8", "bb": "#d0eebf", "g1": "#7cb342", "g2": "#558b2f", "rd": "#7b6044", "ln": "#fff3c4", "hb": "#6d4c41", "sp": "#ccff90", "fx": "twinkle", "pat": "none", "an": "swing", "bg": ["🌳", "🐿️"], "deco": ["🌳", "🛖", "🐿️", "🦉", "🍃", "🪜", "🐦", "🍎"]}, {"key": "lighthouse", "icon": "🗼", "name": "Lighthouse Bay", "bt": "#d0ecff", "bb": "#e8f7ff", "g1": "#4db6ac", "g2": "#00897b", "rd": "#5a6e78", "ln": "#ffffff", "hb": "#0277bd", "sp": "#e0f7fa", "fx": "rise", "pat": "waves", "an": "bob", "bg": ["⛵", "🌊"], "deco": ["🗼", "⛵", "🐚", "🐟", "🦀", "🌊", "⚓", "🐋"]}, {"key": "pyramids", "icon": "🔺", "name": "Pyramids", "bt": "#fff0c8", "bb": "#ffe0a0", "g1": "#f0cf7a", "g2": "#d8a94a", "rd": "#8a6d43", "ln": "#fff3c4", "hb": "#c58b1b", "sp": "#fff8e1", "fx": "shimmer", "pat": "zigzag", "an": "sway", "bg": ["🔺", "🐫"], "deco": ["🔺", "🐫", "🏜️", "🌴", "🦅", "🪨", "☀️", "🏺"]}, {"key": "windmill", "icon": "🌬️", "name": "Windmill Village", "bt": "#e8f4ff", "bb": "#fff0f5", "g1": "#aed581", "g2": "#7cb342", "rd": "#8d7b6a", "ln": "#ffffff", "hb": "#e91e63", "sp": "#f8bbd0", "fx": "twinkle", "pat": "stripes", "an": "spin", "bg": ["🌷", "🚲"], "deco": ["🌬️", "🌷", "🚲", "🧀", "🐄", "🏡", "🌻", "🐑"]}, {"key": "picnic", "icon": "🧺", "name": "Lake Picnic", "bt": "#e0f7fa", "bb": "#f1ffe0", "g1": "#81c784", "g2": "#4caf50", "rd": "#7c6a55", "ln": "#fff7d6", "hb": "#26a69a", "sp": "#ffffff", "fx": "shimmer", "pat": "checks", "an": "float", "bg": ["🧺", "🦆"], "deco": ["🧺", "🦆", "🍉", "🥪", "🦋", "🌼", "⛵", "🍓"]}, {"key": "skatepark", "icon": "🛹", "name": "Skate Park", "bt": "#eceff1", "bb": "#e3f2fd", "g1": "#9e9e9e", "g2": "#757575", "rd": "#424242", "ln": "#ffee58", "hb": "#00acc1", "sp": "#ffffff", "fx": "pulse", "pat": "zigzag", "an": "bounce", "bg": ["🛹", "🛼"], "deco": ["🛹", "🛼", "🚲", "🛴", "🪖", "🥤", "🎧", "🌳"]}, {"key": "museum", "icon": "🏛️", "name": "Museum", "bt": "#f3ede2", "bb": "#faf6ee", "g1": "#d7c8a8", "g2": "#b9a57d", "rd": "#6b5e4c", "ln": "#fff3c4", "hb": "#8d6e63", "sp": "#ffffff", "fx": "twinkle", "pat": "diamonds", "an": "bob", "bg": ["🏛️", "🖼️"], "deco": ["🏛️", "🖼️", "🦴", "🦕", "🏺", "🔭", "🗿", "🎨"]}, {"key": "hospital", "icon": "🏥", "name": "Hospital Visit", "bt": "#e3f2fd", "bb": "#ffffff", "g1": "#b3e5fc", "g2": "#81d4fa", "rd": "#607d8b", "ln": "#ffffff", "hb": "#e53935", "sp": "#ffffff", "fx": "pulse", "pat": "checks", "an": "pulse", "bg": ["🏥", "🩺"], "deco": ["🏥", "🚑", "🩺", "💊", "🩹", "🧸", "🌷", "💉"]}, {"key": "postoffice", "icon": "📮", "name": "Post Office", "bt": "#fff3e0", "bb": "#e8f0ff", "g1": "#ffe082", "g2": "#ffc107", "rd": "#546e7a", "ln": "#ffffff", "hb": "#1976d2", "sp": "#ffffff", "fx": "shimmer", "pat": "stripes", "an": "hop", "bg": ["📮", "✉️"], "deco": ["📮", "✉️", "📦", "🚚", "📬", "🏷️", "🛵", "🕊️"]}, {"key": "waterfall", "icon": "🏞️", "name": "Waterfall Trail", "bt": "#dcf5e4", "bb": "#c8efe0", "g1": "#4db6ac", "g2": "#26a69a", "rd": "#6d5d4b", "ln": "#e0f2f1", "hb": "#00897b", "sp": "#e0f7fa", "fx": "rise", "pat": "waves", "an": "sway", "bg": ["🏞️", "🦋"], "deco": ["🏞️", "🌿", "🦋", "🐸", "🪨", "🌲", "🦆", "🌈"]}])
+
+const THEME_PATTERNS = {
+  none:     "linear-gradient(transparent,transparent)",
+  dots:     "radial-gradient(rgba(255,255,255,0.28) 2.5px, transparent 3.2px) 0 0/18px 18px",
+  stripes:  "repeating-linear-gradient(45deg, rgba(255,255,255,0.16) 0 8px, transparent 8px 16px)",
+  checks:   "conic-gradient(rgba(255,255,255,0.16) 25%, transparent 0 50%, rgba(255,255,255,0.16) 0 75%, transparent 0) 0 0/26px 26px",
+  diamonds: "repeating-linear-gradient(45deg, rgba(255,255,255,0.15) 0 3px, transparent 3px 14px), repeating-linear-gradient(-45deg, rgba(255,255,255,0.15) 0 3px, transparent 3px 14px)",
+  waves:    "radial-gradient(circle at 50% 100%, transparent 7px, rgba(255,255,255,0.28) 8px 10px, transparent 11px) 0 0/24px 14px",
+  zigzag:   "linear-gradient(135deg, rgba(255,255,255,0.18) 25%, transparent 25%) -10px 0/20px 20px, linear-gradient(225deg, rgba(255,255,255,0.18) 25%, transparent 25%) -10px 0/20px 20px"
+}
+
+const DECO_ANIM = {
+  wiggle:"decoWiggle", sway:"decoSway", bob:"decoBob", float:"decoFloat", hop:"decoHop",
+  jelly:"decoJelly", pulse:"decoPulse", spin:"decoSpin", swing:"decoSwing", bounce:"decoBounce"
+}
+
+let activeTheme = THEMES[0]
+
+function themeShade(hex, f){          // f<0 darker, f>0 lighter
+  const n = parseInt(hex.slice(1), 16)
+  let r = n>>16, g = (n>>8)&255, b = n&255
+  const m = f<0 ? 0 : 255, t = Math.abs(f)
+  r = Math.round(r + (m-r)*t); g = Math.round(g + (m-g)*t); b = Math.round(b + (m-b)*t)
+  return "#" + ((1<<24) + (r<<16) + (g<<8) + b).toString(16).slice(1)
+}
+
+function emojiTile(e){
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><text x='22' y='62' font-size='44' opacity='0.22'>${e[0]}</text><text x='94' y='132' font-size='44' opacity='0.22'>${e[1]}</text></svg>`
+  return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`
+}
+
+function addDeco(div){
+  const list = activeTheme.deco
+  const span = document.createElement("span")
+  span.className = "deco"
+  span.textContent = list[Math.floor(Math.random()*list.length)]
+  span.style.animationDuration = (1.4 + Math.random()*1.6) + "s"
+  span.style.animationDelay = (-Math.random()*2) + "s"
+  div.appendChild(span)
+}
+
+function redecorate(){
+  document.querySelectorAll(".tile.grass").forEach(div=>{
+    div.querySelectorAll(".deco").forEach(d=>d.remove())
+    if(Math.random() < 0.3) addDeco(div)
+  })
+}
+
+function applyTheme(key){
+  const t = THEMES.find(x=>x.key === key) || THEMES[0]
+  activeTheme = t
+  const st = document.documentElement.style
+  st.setProperty("--bg1", t.bt)
+  st.setProperty("--bg2", t.bb)
+  st.setProperty("--bgpat", emojiTile(t.bg))
+  st.setProperty("--bgmove", ["240px 160px","-240px 160px","0 -200px","200px 0"][t.key.length % 4])
+  st.setProperty("--g1", t.g1)
+  st.setProperty("--g2", t.g2)
+  st.setProperty("--gbd", themeShade(t.g1, 0.55))
+  st.setProperty("--sp", t.sp)
+  st.setProperty("--pat", THEME_PATTERNS[t.pat])
+  st.setProperty("--road1", t.rd)
+  st.setProperty("--road2", themeShade(t.rd, -0.22))
+  st.setProperty("--lane", t.ln)
+  st.setProperty("--hb", t.hb)
+  st.setProperty("--hbd", themeShade(t.hb, -0.3))
+  st.setProperty("--decoanim", DECO_ANIM[t.an])
+  racetrack.dataset.fx = t.fx
+  /* dark themes → light page text */
+  document.body.classList.toggle("dark-theme", ["space","night"].includes(t.key))
+  redecorate()
+}
+
+const themeSelector = document.getElementById("themeSelector")
+THEMES.forEach(t=>{
+  const o = document.createElement("option")
+  o.value = t.key
+  o.textContent = t.icon + " " + t.name
+  themeSelector.appendChild(o)
+})
+themeSelector.onchange = ()=>applyTheme(themeSelector.value)
+
+/* ===================================================== */
+/* 🎯 GET IT / MISS / PEEK (moderator tools)             */
+/* ===================================================== */
+
+let forceRoll = null        // "go" | "get" | "miss" | null
+let plannedRoll = null      // result chosen early by PEEK / forced
+
+const goBtn   = document.getElementById("goBtn")
+const getBtn  = document.getElementById("getItBtn")
+const missBtn = document.getElementById("missBtn")
+const peekBtn = document.getElementById("peekBtn")
+let peekShown = false
+
+function landingIndex(p, n){
+  return Math.min(trackPath.length - 1, p.position + n)
+}
+
+/* GET IT = 5 or 6 (the one that reaches a special tile / the finish if there is one)
+   MISS   = 2 or 3 (the one that stays off the special tiles if there is one)        */
+function computeRoll(p){
+  const last = trackPath.length - 1
+  const pick = a => a[Math.floor(Math.random()*a.length)]
+  if(forceRoll === "go"){
+    /* straight to the nearest special tile (or the finish) ahead; if it is further than 6, run as far as possible */
+    let target = last
+    for(let k = p.position + 1; k < last; k++){ if(specialAt[k]){ target = k; break } }
+    return Math.max(1, Math.min(6, target - p.position))
+  }
+  if(forceRoll === "get"){
+    const good = [5,6].filter(n=>{ const k = landingIndex(p,n); return k >= last || specialAt[k] })
+    return pick(good.length ? good : [5,6])
+  }
+  if(forceRoll === "miss"){
+    const plain = [2,3].filter(n=>{ const k = landingIndex(p,n); return k < last && !specialAt[k] })
+    return pick(plain.length ? plain : [2,3])
+  }
+  return 1 + Math.floor(Math.random()*6)
+}
+
+function refreshTools(){
+  const usable = gameStarted && !gameOver && diceState !== "rolling"
+  ;[goBtn, getBtn, missBtn, peekBtn].forEach(b=>b.disabled = !usable)
+  const btns = { go:goBtn, get:getBtn, miss:missBtn }
+  Object.keys(btns).forEach(k=>{
+    btns[k].classList.toggle("armed", forceRoll === k)
+    btns[k].classList.toggle("muted", forceRoll !== null && forceRoll !== k)
+  })
+  if(peekShown && plannedRoll != null){
+    const p = players[currentPlayer]
+    const k = p ? landingIndex(p, plannedRoll) : 0
+    const last = trackPath.length - 1
+    const icon = k >= last ? "🏆" : ({star:"⭐", heart:"💜", pink:"💖"}[specialAt[k]] || "")
+    peekBtn.textContent = "🎲 " + plannedRoll + (icon ? " ➜ " + icon : "")
+  }else{
+    peekBtn.textContent = "PEEK"
+  }
+}
+
+function resetRoundTools(){
+  forceRoll = null
+  plannedRoll = null
+  peekShown = false
+  refreshTools()
+}
+
+function setForce(mode){
+  if(!gameStarted || gameOver || diceState === "rolling") return
+  forceRoll = forceRoll === mode ? null : mode
+  plannedRoll = (forceRoll || peekShown) ? computeRoll(players[currentPlayer]) : null
+  refreshTools()
+}
+
+goBtn.onclick   = ()=>setForce("go")
+getBtn.onclick  = ()=>setForce("get")
+missBtn.onclick = ()=>setForce("miss")
+peekBtn.onclick = ()=>{
+  if(!gameStarted || gameOver || diceState === "rolling") return
+  if(peekShown){                    // press again = hide the result (the roll itself stays the same)
+    peekShown = false
+    refreshTools()
+    return
+  }
+  if(plannedRoll == null) plannedRoll = computeRoll(players[currentPlayer])
+  peekShown = true
+  refreshTools()
+}
+
 /* ===================================================== */
 /* 🚀 INIT */
 /* ===================================================== */
 
 loadWord(words[currentIndex])
 initPlayerPopup()
+applyTheme("meadow")
+refreshTools()
 
 /* =========================================================================== */
 /* 🏁 RACE ENGINE END */

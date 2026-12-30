@@ -1,6 +1,6 @@
 /* 🌟 General Layout */
 body {
-  background-color: #f9f9f9;
+  background: linear-gradient(var(--bg1,#fff), var(--bg2,#f5f9ff)) fixed;
   font-family: "Comic Sans MS", cursive, sans-serif;
   text-align: center;
   margin: 0;
@@ -22,20 +22,37 @@ h1 {
 }
 .button-row {
   margin-top: 5px;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
 }
-.button-row button {
-  background-color: #3ecf5b;
+.button-row button, .button-row select {
+  box-sizing: border-box;
+  height: 46px;
+  background-color: var(--hb, #3ecf5b);
   color: white;
   border: none;
   border-radius: 15px;
-  padding: 12px 22px;
+  padding: 0 14px;
+  font-family: inherit;
   font-weight: bold;
-  font-size: 1.2em;
-  margin: 5px;
+  font-size: clamp(13px, 1.12vw, 19px);
+  white-space: nowrap;
+  margin: 5px 0;
   cursor: pointer;
-  box-shadow: 0 5px #2fa04a;
+  box-shadow: 0 5px var(--hbd, #2fa04a);
   transition: transform 0.15s;
 }
+.button-row select { padding: 0 10px; max-width: 190px; }
+.button-row select option { color: #222; background: #fff; font-weight: normal; }
+.button-row button.tool-btn { min-width: 70px; }
+.button-row button.tool-btn.armed { background: #14692a; box-shadow: 0 5px #0b3f19; }
+.button-row button.tool-btn.muted { background: #e3e6e8; color: #9aa0a6; box-shadow: 0 5px #c9cdd0; pointer-events: none; }
+.button-row button#peekBtn { background: #6c5ce7; box-shadow: 0 5px #4b3fb5; min-width: 110px; }
+.button-row button:disabled { opacity: 0.55; cursor: not-allowed; }
+@media (max-width: 1000px){ .button-row { flex-wrap: wrap; } }
 .button-row button:hover { transform: scale(1.08); }
 
 
@@ -449,9 +466,10 @@ justify-content:center;
 
 .tile.grass{
 background:
+var(--pat, linear-gradient(transparent,transparent)),
 radial-gradient(circle at 30% 25%, rgba(255,255,255,0.18), transparent 60%),
-linear-gradient(145deg,#3ddc84,#27ae60);
-border:2px solid rgba(255,255,255,0.75);
+linear-gradient(145deg,var(--g1,#3ddc84),var(--g2,#27ae60));
+border:2px solid var(--gbd,rgba(255,255,255,0.75));
 border-radius:10px;
 box-sizing:border-box;
 }
@@ -462,9 +480,9 @@ position:absolute;
 inset:0;
 pointer-events:none;
 background:
-radial-gradient(circle, #ffffff 1.2px, transparent 2px),
-radial-gradient(circle, #fffbcc 1px, transparent 1.8px),
-radial-gradient(circle, #e8fff0 1px, transparent 1.6px);
+radial-gradient(circle, var(--sp,#fff) 1.2px, transparent 2px),
+radial-gradient(circle, var(--sp,#fffbcc) 1px, transparent 1.8px),
+radial-gradient(circle, var(--sp,#e8fff0) 1px, transparent 1.6px);
 background-size:34px 34px, 52px 52px, 70px 70px;
 animation:grassTwinkle var(--tw,3s) linear infinite;
 animation-delay:var(--td,0s);
@@ -492,13 +510,58 @@ animation-delay:var(--td,0s);
 30%,100%{ transform:translateX(120%); }
 }
 
+/* ✨ per-theme tile effects */
+#racetrack[data-fx="drift"] .tile.grass::before{
+background:
+radial-gradient(circle, var(--sp,#fff) 2.4px, transparent 3.4px),
+radial-gradient(circle, var(--sp,#fff) 1.8px, transparent 2.6px),
+radial-gradient(circle, var(--sp,#fff) 1.4px, transparent 2px);
+background-size:30px 30px, 46px 46px, 62px 62px;
+animation:driftDown calc(var(--tw,3s) * 2.2) linear infinite;
+animation-delay:var(--td,0s);
+opacity:0.9;
+}
+@keyframes driftDown{
+from{ background-position:0 0, 10px 0, 20px 0; }
+to{ background-position:14px 62px, -8px 92px, 24px 124px; }
+}
+
+#racetrack[data-fx="rise"] .tile.grass::before{
+background:
+radial-gradient(circle, transparent 5px, var(--sp,#fff) 5.6px, transparent 7px),
+radial-gradient(circle, transparent 3px, var(--sp,#fff) 3.6px, transparent 5px),
+radial-gradient(circle, transparent 2px, var(--sp,#fff) 2.6px, transparent 4px);
+background-size:44px 44px, 60px 60px, 78px 78px;
+animation:riseUp calc(var(--tw,3s) * 2) linear infinite;
+animation-delay:var(--td,0s);
+opacity:0.85;
+}
+@keyframes riseUp{
+from{ background-position:0 0, 10px 0, 20px 0; }
+to{ background-position:8px -88px, -6px -120px, 16px -156px; }
+}
+
+#racetrack[data-fx="shimmer"] .tile.grass::after{
+background:linear-gradient(120deg, transparent 25%, rgba(255,255,255,0.6), transparent 75%);
+animation-duration:3.2s;
+}
+
+#racetrack[data-fx="pulse"] .tile.grass{
+animation:tilePulse var(--tw,3s) ease-in-out infinite;
+animation-delay:var(--td,0s);
+}
+@keyframes tilePulse{
+0%,100%{ filter:brightness(1); }
+50%{ filter:brightness(1.22) saturate(1.15); }
+}
+
 /* 🌳 big wiggly fillers */
 .deco{
 position:relative;
 z-index:1;
 font-size:82px;
 line-height:1;
-animation:decoWiggle 2s ease-in-out infinite;
+animation:var(--decoanim,decoWiggle) 2s ease-in-out infinite;
 transform-origin:50% 90%;
 }
 
@@ -514,7 +577,7 @@ transform-origin:50% 90%;
 /* ===================== */
 
 .tile.path{
-background:linear-gradient(145deg,#6f747a,#585d63);
+background:linear-gradient(145deg,var(--road1,#6f747a),var(--road2,#585d63));
 }
 
 .lane{
@@ -527,22 +590,22 @@ top:50%;
 height:6px;
 margin-top:-3px;
 width:50%;
-background:repeating-linear-gradient(90deg, #fff 0 14px, transparent 14px 26px);
+background:repeating-linear-gradient(90deg, var(--lane,#fff) 0 14px, transparent 14px 26px);
 }
 
 .lane-l{ left:0; }
-.lane-r{ right:0; background:repeating-linear-gradient(270deg, #fff 0 14px, transparent 14px 26px); }
+.lane-r{ right:0; background:repeating-linear-gradient(270deg, var(--lane,#fff) 0 14px, transparent 14px 26px); }
 
 .lane-t, .lane-b{
 left:50%;
 width:6px;
 margin-left:-3px;
 height:50%;
-background:repeating-linear-gradient(180deg, #fff 0 14px, transparent 14px 26px);
+background:repeating-linear-gradient(180deg, var(--lane,#fff) 0 14px, transparent 14px 26px);
 }
 
 .lane-t{ top:0; }
-.lane-b{ bottom:0; background:repeating-linear-gradient(0deg, #fff 0 14px, transparent 14px 26px); }
+.lane-b{ bottom:0; background:repeating-linear-gradient(0deg, var(--lane,#fff) 0 14px, transparent 14px 26px); }
 
 /* ⭐ 💜 special tiles */
 .special-icon{
@@ -1165,3 +1228,30 @@ font-size:3rem;
 }
 
 }
+
+
+/* 🌈 theme scenery animations */
+@keyframes decoSway{ 0%,100%{transform:rotate(-10deg)} 50%{transform:rotate(10deg)} }
+@keyframes decoBob{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-9px)} }
+@keyframes decoFloat{ 0%,100%{transform:translate(0,0)} 25%{transform:translate(6px,-8px)} 50%{transform:translate(0,-12px)} 75%{transform:translate(-6px,-6px)} }
+@keyframes decoHop{ 0%,55%,100%{transform:translateY(0)} 70%{transform:translateY(-18px) scale(1.05,0.95)} 85%{transform:translateY(0) scale(1.1,0.9)} }
+@keyframes decoJelly{ 0%,100%{transform:scale(1,1)} 30%{transform:scale(1.12,0.88)} 60%{transform:scale(0.92,1.1)} }
+@keyframes decoPulse{ 0%,100%{transform:scale(1)} 50%{transform:scale(1.14)} }
+@keyframes decoSpin{ from{transform:rotate(0)} to{transform:rotate(360deg)} }
+@keyframes decoSwing{ 0%,100%{transform:rotate(-16deg)} 50%{transform:rotate(16deg)} }
+@keyframes decoBounce{ 0%,100%{transform:translateY(0)} 40%{transform:translateY(-14px)} 55%{transform:translateY(0) scale(1.08,0.92)} }
+
+/* 🎨 themed page background: drifting emoji pattern */
+body::before{
+content:"";
+position:fixed;
+inset:0;
+z-index:-1;
+pointer-events:none;
+background-image:var(--bgpat);
+background-size:160px 160px;
+animation:bgDrift 40s linear infinite;
+}
+@keyframes bgDrift{ to{ background-position:var(--bgmove,240px 160px); } }
+
+body.dark-theme #diceRow{ color:#222; }
